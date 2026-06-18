@@ -1,23 +1,11 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { NAVIGATION_CONFIG } from "./navigation.config";
 
 export default function Sidebar() {
-  const menuItems = [
-    { label: "Dashboard", href: "/dashboard" },
-    { label: "SPK Input", href: "/spk/create" },
-    { label: "SPK List", href: "/spk/list" },
-    { label: "Procurement Overview", href: "/procurement/overview" },
-    { label: "Procurement Pipeline", href: "/procurement/pipeline" },
-    { label: "Negotiation", href: "#", disabled: true },
-    { label: "Approval", href: "#", disabled: true },
-    { label: "PO Vendor", href: "#", disabled: true },
-    { label: "Delivery", href: "#", disabled: true },
-    { label: "BAST", href: "#", disabled: true },
-    { label: "Invoice/FP", href: "#", disabled: true },
-    { label: "AR/SP2D", href: "#", disabled: true },
-    { label: "Reports", href: "#", disabled: true },
-    { label: "Settings", href: "#", disabled: true },
-    { label: "Role Switcher", href: "/prototype-role-switcher" },
-  ];
+  const pathname = usePathname();
 
   return (
     <aside className="w-64 bg-white border-r border-gray-200 hidden md:flex flex-col">
@@ -26,23 +14,31 @@ export default function Sidebar() {
       </div>
       <nav className="flex-1 overflow-y-auto py-4">
         <ul className="space-y-1 px-3">
-          {menuItems.map((item) => (
-            <li key={item.label}>
-              {item.disabled ? (
-                <span className="flex items-center px-3 py-2 text-sm font-medium rounded-md text-gray-400 cursor-not-allowed">
-                  {item.label}
-                  <span className="ml-auto text-xs bg-gray-100 px-1.5 py-0.5 rounded text-gray-500">Soon</span>
-                </span>
-              ) : (
-                <Link
-                  href={item.href}
-                  className="flex items-center px-3 py-2 text-sm font-medium rounded-md text-gray-700 hover:text-blue-600 hover:bg-blue-50"
-                >
-                  {item.label}
-                </Link>
-              )}
-            </li>
-          ))}
+          {NAVIGATION_CONFIG.map((item) => {
+            const isActive = item.href === "/" ? pathname === "/" : pathname?.startsWith(item.href);
+            
+            return (
+              <li key={item.label}>
+                {item.status === "soon" ? (
+                  <span className="flex items-center px-3 py-2 text-sm font-medium rounded-md text-gray-400 cursor-not-allowed">
+                    {item.label}
+                    <span className="ml-auto text-xs bg-gray-100 px-1.5 py-0.5 rounded text-gray-500">Soon</span>
+                  </span>
+                ) : (
+                  <Link
+                    href={item.href}
+                    className={`flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors ${
+                      isActive 
+                        ? "bg-blue-50 text-blue-700" 
+                        : "text-gray-700 hover:bg-gray-50 hover:text-gray-900"
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                )}
+              </li>
+            );
+          })}
         </ul>
       </nav>
     </aside>
